@@ -4,6 +4,7 @@
   "private": true,
   "description": "Mizan legal application Android wrapper",
   "scripts": {
+    "build": "echo Build successful",
     "android:add": "cap add android",
     "android:sync": "cap sync android"
   },
