@@ -32,4 +32,28 @@ jobs:
 
       - run: npx cap add android
 
-      - name: App ico
+      - name: App icon
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          res=android/app/src/main/res
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            for n in ic_launcher ic_launcher_round; do
+              convert icon-512.png.jpeg -resize ${d#*:}x${d#*:} $res/mipmap-${d%:*}/$n.png
+            done
+          done
+          rm -rf $res/mipmap-anydpi-v26
+
+      - run: npx cap sync android
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mizan-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
