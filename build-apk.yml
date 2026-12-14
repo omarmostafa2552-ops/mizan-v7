@@ -3,7 +3,8 @@ name: Build Mizan Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -11,6 +12,7 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -20,28 +22,36 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install Java
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Install Capacitor dependencies
+      - name: Install dependencies
         run: npm install
 
-      - name: Generate Android project
+      - name: Prepare web files
+        run: |
+          mkdir -p www
+          cp index.html www/
+          cp manifest.webmanifest www/
+          cp sw.js www/
+          if [ -f icon-192.png ]; then cp icon-192.png www/; fi
+
+      - name: Create Android project
         run: npx cap add android
 
-      - name: Copy web app into Android project
+      - name: Sync Android project
         run: npx cap sync android
 
-      - name: Build installable debug APK
+      - name: Build APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Mizan-V7-Android-APK
